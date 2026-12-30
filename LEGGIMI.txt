@@ -1,1 +1,69 @@
-Installa Python 3, esegui AVVIA.bat. Apri http://localhost:8000/#host e inserisci PIN 1234. Per accesso via Internet pubblica su un server HTTPS/WSS con comando uvicorn main:app --host 0.0.0.0 --port $PORT e cambia il PIN. Questa è una versione prototipo non collaudata per 80 utenti. Il QR usa un servizio esterno. I tempi indicano l’arrivo al server, non il tempo di reazione puro.
+BUZZER LIVE 2.0 — Alessandro Angelini
+===================================
+
+AGGIORNARE IL SITO GIÀ ONLINE
+1. Conserva una copia dei file della versione attuale.
+2. Estrai questo ZIP. Su GitHub, nel repository buzzer-quiz, usa Add file >
+   Upload files e carica SOLO main.py, index.html e requirements.txt,
+   nella cartella principale. Conferma con Commit changes.
+3. Su Render, nel servizio esistente, mantieni i comandi:
+   Build: pip install -r requirements.txt
+   Start: uvicorn main:app --host 0.0.0.0 --port $PORT
+   Usa un solo processo/istanza: lo stato del gioco è condiviso in memoria.
+4. IMPORTANTE: prima di un evento, su Render > Environment aggiungi
+   QUIZ_PIN con un PIN privato (preferibilmente 8 o più cifre). Non usare
+   il PIN 1234 in pubblico. 1234 è il PIN predefinito SOLO per le prove.
+5. Se l'aggiornamento non parte automaticamente, Manual Deploy >
+   Deploy latest commit. Attendi Live e ricarica le pagine.
+
+INDIRIZZI
+Regia: https://buzzer-quiz-1.onrender.com/#host
+Giocatori: https://buzzer-quiz-1.onrender.com/
+Schermo: https://buzzer-quiz-1.onrender.com/screen
+La regia apre il secondo monitor. Sposta quella finestra sull'altro schermo
+e premi Schermo intero (o F11).
+
+PRIMA DELLA SERATA
+- Premi Attiva audio nella regia. Usa SOLO uno schermo per emettere l'audio,
+  altrimenti sentirai due suoni. Il countdown è un accompagnamento elettronico
+  originale sintetizzato dal browser, con suoni di apertura/arrivi/errore/tempo.
+- Prova con almeno due cellulari su 4G/5G. Verifica QR, nomi, tempi,
+  corretta, sbagliata, passaggio al successivo, riapertura, prossima domanda.
+- Per iniziare da zero (cancella iscritti, punti e storico): Nuova serata.
+- Evita riavvii/deploy durante il gioco. Esporta CSV a fine serata.
+- Tieni la versione precedente come backup: ripristina i file precedenti
+  su GitHub e fai un nuovo deploy, se necessario.
+
+REGOLE
+APRI BUZZER: inizia la prima finestra di prenotazione della domanda.
+CHIUDI: blocca le nuove prenotazioni preservando la coda.
+SBAGLIATO: chiude il buzzer, esclude il primo in coda e passa al successivo.
+RIAPRI BUZZER: nuova finestra, tempi azzerati, nuova coda; chi ha sbagliato
+resta escluso, tutti gli altri possono riprenotarsi una volta.
+ESATTO +1: assegna un punto al concorrente in turno, conclude la domanda.
+NUOVA DOMANDA: azzera la coda e le esclusioni, conserva i punti.
+AZZERA: cancella coda ed esclusioni per ripetere una domanda non conclusa.
+Il monitor mostra i tempi e il concorrente in turno; quando ci sono molte
+prenotazioni, scorre le pagine dopo la chiusura del buzzer.
+I nomi sono univoci anche con maiuscole, spazi e accenti diversi.
+Il browser memorizza un token: non cancellare i dati del sito per mantenere
+il riconoscimento. Un concorrente che cambia browser non può usare il nome
+occupato; in regia puoi rimuovere una registrazione errata (perde i punti).
+
+LIMITI E SALVATAGGIO
+L'app accetta al massimo 80 iscritti per serata; il server ordina le pressioni
+per istante di ricezione, con tempi visualizzati al millisecondo. La latenza
+delle reti dei telefoni influisce, quindi non è un cronometro fisico assoluto.
+Test locale con 80 connessioni WebSocket simulato; prima di una serata vera
+verificare la stabilità del server Render e dei telefoni. Il piano gratuito
+può avere risorse limitate e riavvii/pause: tenere aperta la regia, non fare
+deploy durante il gioco.
+Il file buzzer_data.json mantiene nomi, punti e storico salvato sul disco
+locale, che su hosting senza disco persistente non è garantito. In caso di
+riavvio una manche aperta viene interrotta. Esporta CSV durante/fine serata.
+Per conservazione persistente usare un servizio con disco persistente,
+configurando BUZZER_DATA come percorso del file su quel disco.
+
+PROVA LOCALE SU WINDOWS
+Se vuoi una prova separata, apri AVVIA.bat (Python 3 installato).
+Per giocare con la rete dati dei telefoni serve il sito HTTPS online.
